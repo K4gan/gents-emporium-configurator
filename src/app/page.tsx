@@ -1,65 +1,111 @@
-import Image from "next/image";
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useShirtStore } from "@/stores/useShirtStore";
+import { slideVariants } from "@/lib/animations";
+import Stepper from "@/components/Stepper";
+import FabricSelection from "@/components/FabricSelection";
+import CollarSelection from "@/components/CollarSelection";
+import CuffsSelection from "@/components/CuffsSelection";
+import ConfiguratorFooter from "@/components/ConfiguratorFooter";
+import ShirtVisualizer from "@/components/ShirtVisualizer";
+import FineDetailsSelection from "@/components/FineDetailsSelection";
+import SmartSizeSelection from "@/components/SmartSizeSelection";
+import OrderReview from "@/components/OrderReview";
+
+function StepContent({ step }: { step: number }) {
+  switch (step) {
+    case 1: return <FabricSelection />;
+    case 2: return <CollarSelection />;
+    case 3: return <CuffsSelection />;
+    case 4: return <FineDetailsSelection />;
+    case 5: return <SmartSizeSelection />;
+    default: return null;
+  }
+}
 
 export default function Home() {
+  const { step, direction } = useShirtStore();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="h-screen overflow-hidden flex flex-col md:flex-row bg-ge-bg">
+
+      {/* ── Üst / Sol: Görsel Alanı ── */}
+      <section className="
+        relative flex-none
+        h-[45vh] md:h-full md:w-1/2
+        bg-ge-bg
+      ">
+        <ShirtVisualizer />
+      </section>
+
+      {/* ── Alt / Sağ: Kontrol Paneli ── */}
+      {/*
+        flex flex-col + overflow-hidden burada:
+          - scrollable alan flex-1 overflow-y-auto ile orta bölümde
+          - ConfiguratorFooter flex-none ile her zaman altta sabit
+      */}
+      <section className="
+        relative flex-1 flex flex-col
+        -mt-4 md:mt-0
+        rounded-t-3xl md:rounded-none
+        overflow-hidden
+        bg-ge-white
+        shadow-lg md:shadow-none
+        md:w-1/2 md:h-full
+        md:border-l md:border-gray-200
+      ">
+        {/* Mobil sürükleme çubuğu */}
+        <div className="md:hidden flex-none flex justify-center pt-3 pb-1">
+          <div className="w-10 h-0.5 rounded-full bg-[#E5E5E5]" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Kaydırılabilir içerik alanı */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="px-6 pt-5 pb-6 md:px-10 md:pt-10">
+            <Stepper />
+
+            <div className="relative overflow-hidden">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={step}
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="visible"
+                  exit="exit"
+                >
+                  <StepContent step={step} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
-      </main>
+
+        {/* Yapışık footer — her zaman panelin en altında */}
+        <ConfiguratorFooter />
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          Adım 6 — Tam Ekran Lüks Fatura Overlay
+          Sayfa üzerinden yavaşça yukarı süzülür
+          ══════════════════════════════════════════════════════════ */}
+      <AnimatePresence>
+        {step === 6 && (
+          <motion.div
+            key="order-review-overlay"
+            className="fixed inset-0 z-50 flex flex-col bg-ge-white overflow-hidden"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", stiffness: 220, damping: 30 }}
+          >
+            <div className="flex-1 overflow-y-auto">
+              <OrderReview />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
